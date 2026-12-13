@@ -37,7 +37,7 @@ bot = commands.Bot(command_prefix=prefix, help_command=commands.DefaultHelpComma
 
 def is_owner(ctx: commands.Context) -> bool:
     if OWNER_ID == 0:
-        return ctx.author == bot.user
+        return getattr(ctx.author, 'id', None) == getattr(bot.user, 'id', None)
     return ctx.author.id == OWNER_ID
 
 bot.add_check(is_owner)
