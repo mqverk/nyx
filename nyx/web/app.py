@@ -410,7 +410,8 @@ def create_default_app(*, announce: bool = True) -> FastAPI:
     load_env()
     asyncio.run(_bootstrap_temp_code())
     if announce:
-        print_banner(boot, token_configured=bool(get_token()))
+        temp = asyncio.run(get_current_temp_code())
+        print_banner(boot, token_configured=bool(get_token()), temp_code=temp)
     config = ConfigManager(CONFIG_PATH)
     db = Database(resolve_path(config.get().db_path))
     bus = LogBus()

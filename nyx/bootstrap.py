@@ -141,7 +141,7 @@ def ensure_runtime_files(root: Path | str | None = None) -> BootstrapResult:
     return result
 
 
-def print_banner(result: BootstrapResult, *, token_configured: bool = False) -> None:
+def print_banner(result: BootstrapResult, *, token_configured: bool = False, temp_code: str | None = None) -> None:
     """Print the startup banner. Never prints the Discord token."""
     first_run = result.created_env or result.created_config
     lines = [
@@ -153,6 +153,8 @@ def print_banner(result: BootstrapResult, *, token_configured: bool = False) -> 
         f"   pin      {result.pin or '(not set)'}",
         f"   token    {'configured' if token_configured else 'not set — standby mode'}",
     ]
+    if temp_code:
+        lines.append(f"   temp     {temp_code}")
     if first_run:
         lines.append("   note     first run: .env and config.json were generated")
     lines.append("")
