@@ -53,6 +53,9 @@ for cog in (Core, Media, Productivity, Automation):
     except Exception as e:
         print(f"Failed to load cog {cog.__name__}: {e}", file=sys.stderr)
 
+print(f"bot.user = {bot.user}", file=sys.stderr)
+print(f"OWNER_ID = {OWNER_ID}", file=sys.stderr)
+
 print("Logging in ...", file=sys.stderr)
 try:
     bot.run(token)
