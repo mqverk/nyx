@@ -941,7 +941,7 @@
     const code = $("temp-code").value.trim();
     $("temp-err").textContent = "";
     try {
-      const res = await fetch("http://51.68.204.210:8765/api/temp-password/validate", {
+      const res = await fetch("https://reveal-davidson-mug-subsequently.trycloudflare.com/api/temp-password/validate", {
         method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin: code }),
@@ -966,7 +966,7 @@
     const pin = $("pin").value.trim();
     $("pin-err").textContent = "";
     try {
-      const res = await fetch("http://51.68.204.210:8765/api/login", {
+      const res = await fetch("https://reveal-davidson-mug-subsequently.trycloudflare.com/api/login", {
         method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin }),
@@ -1357,7 +1357,7 @@
     movePill(active);
   });
 
-  fetch("http://51.68.204.210:8765/api/session", { credentials: "same-origin" })
+  fetch("https://reveal-davidson-mug-subsequently.trycloudflare.com/api/session", { credentials: "same-origin" })
     .then((r) => (r.ok ? boot() : showLogin()))
     .catch(() => showLogin());
 })();
