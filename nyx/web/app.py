@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
@@ -416,7 +417,15 @@ def create_default_app(*, announce: bool = True) -> FastAPI:
     db = Database(resolve_path(config.get().db_path))
     bus = LogBus()
     runner = BotRunner(config, log_bus=bus, db=db)
-    return create_app(runner=runner, db=db, config=config, log_bus=bus)
+    app = create_app(runner=runner, db=db, config=config, log_bus=bus)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["https://nyx-web-beta.vercel.app", "https://reveal-davidson-mug-subsequently.trycloudflare.com"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    return app
 
 async def _bootstrap_temp_code() -> None:
     code = await generate_temp_code()
