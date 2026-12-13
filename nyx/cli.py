@@ -60,6 +60,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="version",
         version=f"nyx {__version__}",
     )
+    parser.add_argument(
+        "--cli-only",
+        action="store_true",
+        help="run without the web UI server",
+    )
     return parser
 
 
@@ -100,14 +105,16 @@ def main(argv: list[str] | None = None) -> int:
             temp_code=temp_code,
         )
 
-    import uvicorn
+    if not args.cli_only:
+        import uvicorn
 
-    from nyx.web.app import create_default_app
+        from nyx.web.app import create_default_app
 
-    uvicorn.run(
-        create_default_app(announce=False),
-        host=host,
-        port=port,
-        log_level="info",
-    )
+        uvicorn.run(
+            create_default_app(announce=False),
+            host="0.0.0.0",
+            port=port,
+            log_level="info",
+        )
+
     return 0
