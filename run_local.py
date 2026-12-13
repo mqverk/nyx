@@ -33,7 +33,7 @@ OWNER_ID = int(os.getenv("NYX_OWNER_ID", "0"))
 import discord
 from discord.ext import commands
 
-bot = commands.Bot(command_prefix=prefix, help_command=commands.DefaultHelpCommand())
+bot = commands.Bot(command_prefix=prefix, help_command=commands.DefaultHelpCommand(no_pm=True))
 
 def is_owner(ctx: commands.Context) -> bool:
     if OWNER_ID == 0:
