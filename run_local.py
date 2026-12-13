@@ -53,12 +53,12 @@ for cog in (Core, Media, Productivity, Automation):
     except Exception as e:
         print(f"Failed to load cog {cog.__name__}: {e}", file=sys.stderr)
 
-print(f"bot.user = {bot.user}", file=sys.stderr)
-print(f"OWNER_ID = {OWNER_ID}", file=sys.stderr)
-
-print("Logging in ...", file=sys.stderr)
-try:
-    bot.run(token)
-except Exception as e:
-    print(f"Bot crashed: {e}", file=sys.stderr)
-    sys.exit(1)
+if __name__ == "__main__":
+    print(f"bot.user = {bot.user}", file=sys.stderr)
+    print(f"OWNER_ID = {OWNER_ID}", file=sys.stderr)
+    print("Logging in ...", file=sys.stderr)
+    try:
+        bot.run(token)
+    except Exception as e:
+        print(f"Bot crashed: {e}", file=sys.stderr)
+        sys.exit(1)
