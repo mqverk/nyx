@@ -117,4 +117,8 @@ def main(argv: list[str] | None = None) -> int:
             log_level="info",
         )
 
+    if args.cli_only:
+        import time
+        time.sleep(3600)
+
     return 0
