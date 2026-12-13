@@ -83,7 +83,9 @@ def main(argv: list[str] | None = None) -> int:
         config = ConfigManager(CONFIG_PATH)
         db_path = resolve_path(config.get().db_path)
         db_ready, db_detail = database_status(db_path)
-        temp_code = asyncio.run(get_current_temp_code())
+        from nyx.db import generate_temp_code, store_temp_code
+        temp_code = asyncio.run(generate_temp_code())
+        asyncio.run(store_temp_code(temp_code))
         render_startup(
             mode="ACTIVE" if get_token() else "STANDBY",
             url=f"http://{host}:{port}",
