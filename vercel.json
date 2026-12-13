@@ -2,14 +2,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "nyx/web/static/index.html",
+      "src": "index.html",
       "use": "@vercel/static"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "/nyx/web/static/index.html"
+      "dest": "/index.html"
     }
   ]
 }
