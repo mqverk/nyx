@@ -28,22 +28,19 @@ config = ConfigManager(resolve_path(CONFIG_PATH))
 prefix = config.get().prefix
 
 # ---------------------------------------------------------------------------
-# 3. Prompt for token
+# 3. Get token
 # ---------------------------------------------------------------------------
 token = os.getenv("DISCORD_TOKEN", "").strip()
+if not token and len(sys.argv) > 1:
+    token = sys.argv[1].strip()
 if not token:
-    token = input("Enter your Discord token: ").strip()
-    if token:
-        os.environ["DISCORD_TOKEN"] = token
+    print("ERROR: No token provided. Set DISCORD_TOKEN env var or pass as arg.", file=sys.stderr)
+    sys.exit(1)
 
 # ---------------------------------------------------------------------------
-# 4. Determine owner ID
+# 4. Owner ID
 # ---------------------------------------------------------------------------
 OWNER_ID = int(os.getenv("NYX_OWNER_ID", "0"))
-if OWNER_ID == 0:
-    owner_input = input("Enter owner user ID (leave blank to allow only the logged-in account): ").strip()
-    if owner_input:
-        OWNER_ID = int(owner_input)
 
 # ---------------------------------------------------------------------------
 # 5. Build bot with owner-only check
@@ -51,7 +48,7 @@ if OWNER_ID == 0:
 import discord
 from discord.ext import commands
 
-bot = commands.Bot(command_prefix=prefix, help_command=None)
+bot = commands.Bot(command_prefix=prefix, help_command=commands.DefaultHelpCommand())
 
 def is_owner(ctx: commands.Context) -> bool:
     if OWNER_ID == 0:
@@ -77,12 +74,9 @@ for cog in (Core, Media, Productivity, Automation):
 # ---------------------------------------------------------------------------
 # 7. Run
 # ---------------------------------------------------------------------------
-if token:
-    try:
-        bot.run(token)
-    except Exception as e:
-        print(f"Bot failed to start: {e}", file=sys.stderr)
-        sys.exit(1)
-else:
-    print("No token provided. Exiting.", file=sys.stderr)
+print("Logging in ...", file=sys.stderr)
+try:
+    bot.run(token)
+except Exception as e:
+    print(f"Bot crashed: {e}", file=sys.stderr)
     sys.exit(1)
