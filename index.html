@@ -895,7 +895,7 @@
   /* ---------------- api ---------------- */
   async function api(path, opts = {}) {
     const res = await fetch(path, {
-      credentials: "same-origin",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       ...opts,
     });
@@ -942,7 +942,7 @@
     $("temp-err").textContent = "";
     try {
       const res = await fetch("https://reveal-davidson-mug-subsequently.trycloudflare.com/api/temp-password/validate", {
-        method: "POST", credentials: "same-origin",
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin: code }),
       });
@@ -967,7 +967,7 @@
     $("pin-err").textContent = "";
     try {
       const res = await fetch("https://reveal-davidson-mug-subsequently.trycloudflare.com/api/login", {
-        method: "POST", credentials: "same-origin",
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin }),
       });
@@ -1357,7 +1357,7 @@
     movePill(active);
   });
 
-  fetch("https://reveal-davidson-mug-subsequently.trycloudflare.com/api/session", { credentials: "same-origin" })
+  fetch("https://reveal-davidson-mug-subsequently.trycloudflare.com/api/session", { credentials: "include" })
     .then((r) => (r.ok ? boot() : showLogin()))
     .catch(() => showLogin());
 })();
