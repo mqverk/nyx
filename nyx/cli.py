@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import os
 
 from nyx import __version__
@@ -19,6 +20,7 @@ from nyx.config import (
     resolve_path,
     set_env_value,
 )
+from nyx.db import get_current_temp_code
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -81,6 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         config = ConfigManager(CONFIG_PATH)
         db_path = resolve_path(config.get().db_path)
         db_ready, db_detail = database_status(db_path)
+        temp_code = asyncio.run(get_current_temp_code())
         render_startup(
             mode="ACTIVE" if get_token() else "STANDBY",
             url=f"http://{host}:{port}",
@@ -92,6 +95,7 @@ def main(argv: list[str] | None = None) -> int:
             db_ready=db_ready,
             db_detail=db_detail,
             first_run=boot.created_env,
+            temp_code=temp_code,
         )
 
     import uvicorn

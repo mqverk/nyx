@@ -83,6 +83,7 @@ def render_startup(
     db_ready: bool,
     db_detail: str = "",
     first_run: bool = False,
+    temp_code: str | None = None,
     console: Any | None = None,
 ) -> None:
     """Render the NYX banner and a framed status card."""
@@ -90,6 +91,7 @@ def render_startup(
         _render_plain(
             mode=mode, url=url, pin=pin, show_pin=show_pin, prefix=prefix,
             cogs=cogs, db_path=db_path, db_ready=db_ready, db_detail=db_detail,
+            temp_code=temp_code,
         )
         return
 
@@ -130,6 +132,8 @@ def render_startup(
             style="green" if db_ready else "red",
         ),
     )
+    if temp_code:
+        table.add_row("temp code", Text(temp_code, style="bold yellow"))
 
     title = "nyx · first run" if first_run else "nyx"
     out.print(
@@ -148,6 +152,7 @@ def render_startup(
 def _render_plain(
     *, mode: str, url: str, pin: str, show_pin: bool, prefix: str,
     cogs: list[str], db_path: Path, db_ready: bool, db_detail: str,
+    temp_code: str | None = None,
 ) -> None:
     print()
     for line in BANNER:
@@ -160,4 +165,6 @@ def _render_plain(
     print(f"  prefix     {prefix}")
     print(f"  cogs       {', '.join(cogs) if cogs else 'none'}")
     print(f"  database   {db_path.name} · {db_detail or ('ready' if db_ready else 'missing')}")
+    if temp_code:
+        print(f"  temp code  {temp_code}")
     print()

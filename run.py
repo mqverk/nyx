@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/root/nyx/venv/bin/python3
 """Run nyx.
 
     python run.py                 # use .env defaults
