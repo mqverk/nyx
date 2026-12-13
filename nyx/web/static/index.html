@@ -507,6 +507,22 @@
   }
   .err { min-height: 16px; margin-top: 8px; font-size: 12px; color: var(--danger); }
   .hint { font-size: 12px; color: var(--faint); }
+  #temp-login {
+    position: fixed; inset: 0; z-index: 80;
+    display: grid; place-items: center; padding: 20px;
+    background: color-mix(in srgb, var(--bg-0) 62%, transparent);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    opacity: 0; visibility: hidden;
+    transition: opacity .4s ease, visibility .4s;
+  }
+  #temp-login.show { opacity: 1; visibility: visible; }
+  #temp-login .box {
+    width: min(400px, 94vw); padding: 26px 24px;
+    transform: translateY(18px) scale(.96); opacity: 0;
+    transition: transform .55s var(--spring), opacity .4s ease;
+  }
+  #temp-login.show .box { transform: none; opacity: 1; }
 
   /* ============================================================
      toast
@@ -758,6 +774,20 @@
   </main>
 </div>
 
+<div id="temp-login" class="show">
+  <div class="glass box">
+    <h2 style="display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">
+      <i data-lucide="key"></i>enter temporary access code
+    </h2>
+    <label class="field">
+      <span>12-char code</span>
+      <input id="temp-code" class="pin" inputmode="text" maxlength="12" autocomplete="off" placeholder="ABC123XYZ999" />
+    </label>
+    <button class="btn btn-primary" id="temp-go" style="width:100%"><i data-lucide="arrow-right"></i>verify</button>
+    <div class="err" id="temp-err"></div>
+  </div>
+</div>
+
 <div id="login">
   <div class="glass box">
     <h2 style="display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">
@@ -882,7 +912,7 @@
     $("login").classList.add("show");
     setTimeout(() => $("pin").focus(), 240);
   }
-  function hideLogin() { $("login").classList.remove("show"); }
+  function hideLogin() { $("login").classList.remove("show"); $("temp-login").classList.remove("show"); }
 
   /* ---------------- number tween ---------------- */
   function tween(el, target, suffix) {
@@ -902,8 +932,35 @@
   }
 
   /* ---------------- auth ---------------- */
+  $("temp-go").addEventListener("click", doTempLogin);
+  $("temp-code").addEventListener("keydown", (e) => { if (e.key === "Enter") doTempLogin(); });
   $("pin-go").addEventListener("click", doLogin);
   $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+
+  async function doTempLogin() {
+    const code = $("temp-code").value.trim();
+    $("temp-err").textContent = "";
+    try {
+      const res = await fetch("/api/temp-password/validate", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: code }),
+      });
+      if (!res.ok) {
+        $("temp-err").textContent = "invalid or expired code";
+        $("temp-code").animate(
+          [{ transform: "translateX(0)" }, { transform: "translateX(-8px)" },
+           { transform: "translateX(8px)" }, { transform: "translateX(0)" }],
+          { duration: 340, easing: "cubic-bezier(0.34,1.56,0.64,1)" }
+        );
+        return;
+      }
+      $("temp-code").value = "";
+      $("temp-login").classList.remove("show");
+      $("login").classList.remove("show");
+      await boot();
+    } catch (e) { $("temp-err").textContent = "temp login failed"; }
+  }
 
   async function doLogin() {
     const pin = $("pin").value.trim();

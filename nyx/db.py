@@ -15,6 +15,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import secrets
+import string
 import time
 from pathlib import Path
 from typing import Any, Iterable, Sequence
@@ -460,3 +463,55 @@ class Database:
                 removed[table] = cur.rowcount or 0
             await self.conn.commit()
         return removed
+
+TEMP_DB_PATH = os.path.expanduser("/root/nyx-tempdb/tempdb.db")
+
+
+async def generate_temp_code() -> str:
+    return "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(12))
+
+
+async def store_temp_code(code: str, ttl_seconds: int = 60) -> None:
+    async with aiosqlite.connect(TEMP_DB_PATH) as conn:
+        await conn.execute(
+            "INSERT INTO temp_passwords(code, created_at, used_at, expires_at) VALUES(?,?,0,?)"
+            , (code, time.time(), time.time() + ttl_seconds)
+        )
+        await conn.commit()
+
+
+async def validate_temp_code(code: str) -> bool:
+    async with aiosqlite.connect(TEMP_DB_PATH) as conn:
+        cur = await conn.execute(
+            "SELECT id FROM temp_passwords WHERE code = ? AND used_at = 0 AND expires_at > ?",
+            (code, time.time()),
+        )
+        row = await cur.fetchone()
+        if row:
+            await conn.execute(
+                "UPDATE temp_passwords SET used_at = ? WHERE id = ?",
+                (time.time(), row[0]),
+            )
+            await conn.commit()
+            return True
+        return False
+
+
+async def get_current_temp_code() -> str | None:
+    async with aiosqlite.connect(TEMP_DB_PATH) as conn:
+        cur = await conn.execute(
+            "SELECT code FROM temp_passwords WHERE used_at = 0 AND expires_at > ? ORDER BY created_at ASC LIMIT 1",
+            (time.time(),),
+        )
+        row = await cur.fetchone()
+        return row[0] if row else None
+
+
+async def cleanup_temp_codes() -> int:
+    async with aiosqlite.connect(TEMP_DB_PATH) as conn:
+        cur = await conn.execute(
+            "DELETE FROM temp_passwords WHERE expires_at < ?",
+            (time.time(),),
+        )
+        await conn.commit()
+        return cur.rowcount

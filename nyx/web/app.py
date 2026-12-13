@@ -34,7 +34,7 @@ from nyx.config import (
     resolve_path,
     set_env_value,
 )
-from nyx.db import Database
+from nyx.db import Database, generate_temp_code, store_temp_code, validate_temp_code, get_current_temp_code
 
 COOKIE_NAME = "nyx_session"
 SESSION_TTL = 12 * 3600
@@ -187,6 +187,29 @@ def create_app(
     @app.get("/api/session")
     async def session_state(_: str = Depends(require_session)) -> dict[str, bool]:
         return {"authenticated": True}
+
+    # -- temp password -------------------------------------------------------
+    @app.post("/api/temp-password/generate")
+    async def temp_generate() -> JSONResponse:
+        code = await generate_temp_code()
+        await store_temp_code(code)
+        return JSONResponse({"code": code})
+
+    @app.post("/api/temp-password/validate")
+    async def temp_validate(body: LoginBody) -> JSONResponse:
+        if await validate_temp_code(body.pin):
+            token = sessions.create()
+            response = JSONResponse({"ok": True})
+            response.set_cookie(
+                COOKIE_NAME, token, httponly=True, samesite="strict", max_age=SESSION_TTL
+            )
+            bus.publish("info", "temp session opened", source="web")
+            return response
+        raise HTTPException(status_code=401, detail="invalid or expired code")
+
+    @app.get("/api/temp-password/current")
+    async def temp_current() -> dict[str, str | None]:
+        return {"code": await get_current_temp_code()}
 
     # -- status ------------------------------------------------------------
     @app.get("/api/status")
@@ -379,10 +402,13 @@ def _discover_cogs() -> list[str]:
     return CogManager(_Null()).discover()  # type: ignore[arg-type]
 
 
+import asyncio
+
 def create_default_app(*, announce: bool = True) -> FastAPI:
     """Production entry point used by uvicorn --factory and systemd."""
     boot = ensure_runtime_files()
     load_env()
+    asyncio.run(_bootstrap_temp_code())
     if announce:
         print_banner(boot, token_configured=bool(get_token()))
     config = ConfigManager(CONFIG_PATH)
@@ -390,6 +416,10 @@ def create_default_app(*, announce: bool = True) -> FastAPI:
     bus = LogBus()
     runner = BotRunner(config, log_bus=bus, db=db)
     return create_app(runner=runner, db=db, config=config, log_bus=bus)
+
+async def _bootstrap_temp_code() -> None:
+    code = await generate_temp_code()
+    await store_temp_code(code)
 
 
 if __name__ == "__main__":  # pragma: no cover
